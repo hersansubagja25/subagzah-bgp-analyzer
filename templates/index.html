@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUBAGZAH | BGP Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">S</div>
+            <div>
+                <strong>SUBAGZAH</strong>
+                <small>NETWORK INTELLIGENCE</small>
+            </div>
+        </div>
+
+        <div class="side-label">MONITORING</div>
+        <a class="nav-item active" href="#overview"><span>◫</span> Overview</a>
+        <a class="nav-item" href="#routers"><span>⌘</span> Routers</a>
+        <a class="nav-item" href="#peers"><span>⇄</span> BGP Neighbors</a>
+        <a class="nav-item" href="#routes"><span>⌁</span> BGP Routes</a>
+        <a class="nav-item" href="#routing"><span>▤</span> Routing Table</a>
+
+        <div class="sidebar-bottom">
+            <div class="system-indicator"><i></i> LOCAL LAB ENVIRONMENT</div>
+            <small>SUBAGZAH BGP ANALYZER</small>
+            <small>Version 1.0.0</small>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <div class="eyebrow">NETWORK OPERATIONS CENTER</div>
+                <h1>Network Overview</h1>
+                <p class="subtitle">Real-time BGP monitoring and routing intelligence.</p>
+            </div>
+            <div class="top-actions">
+                <div class="connection" id="connection">
+                    <i></i><span>Connecting...</span>
+                </div>
+                <button id="refreshBtn" class="refresh-btn">↻ <span>Refresh</span></button>
+            </div>
+        </header>
+
+        <section class="status-strip" id="overview">
+            <div><span class="pulse"></span> SYSTEM MONITORING ACTIVE</div>
+            <div>LAST UPDATE: <strong id="lastUpdate">Waiting...</strong></div>
+            <div>AUTO REFRESH: <strong>5 SECONDS</strong></div>
+        </section>
+
+        <section class="metrics-grid">
+            <article class="metric-card">
+                <div class="metric-top"><span>TOTAL ROUTERS</span><span class="metric-icon">⌘</span></div>
+                <div class="metric-value" id="totalRouters">—</div>
+                <div class="metric-foot"><span class="dot green"></span> <span id="onlineRouters">—</span> online</div>
+            </article>
+            <article class="metric-card">
+                <div class="metric-top"><span>BGP SESSIONS</span><span class="metric-icon">⇄</span></div>
+                <div class="metric-value"><span id="established">—</span><small> / <span id="totalNeighbors">—</span></small></div>
+                <div class="metric-foot"><span class="dot green"></span> Established neighbors</div>
+            </article>
+            <article class="metric-card">
+                <div class="metric-top"><span>BGP PREFIXES</span><span class="metric-icon">⌁</span></div>
+                <div class="metric-value" id="totalPrefixes">—</div>
+                <div class="metric-foot">Collected across all routers</div>
+            </article>
+            <article class="metric-card">
+                <div class="metric-top"><span>SESSION HEALTH</span><span class="metric-icon">◉</span></div>
+                <div class="metric-value" id="healthPercent">—<small>%</small></div>
+                <div class="metric-foot">Established / total neighbors</div>
+            </article>
+        </section>
+
+        <section class="section" id="routers">
+            <div class="section-heading">
+                <div><div class="eyebrow">INFRASTRUCTURE</div><h2>Router Status</h2></div>
+                <span class="section-note" id="routerCount">3 configured routers</span>
+            </div>
+            <div class="router-grid" id="routerGrid">
+                <div class="empty-state">Loading router data...</div>
+            </div>
+        </section>
+
+        <section class="section" id="peers">
+            <div class="section-heading">
+                <div><div class="eyebrow">BORDER GATEWAY PROTOCOL</div><h2>BGP Neighbors</h2></div>
+                <span class="section-note">Live session state</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr>
+                        <th>ROUTER</th><th>NEIGHBOR IP</th><th>REMOTE AS</th>
+                        <th>STATE</th><th>PREFIX RECEIVED</th><th>UPTIME</th>
+                    </tr></thead>
+                    <tbody id="peerTable"><tr><td colspan="6" class="empty-state">Waiting for data...</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="section" id="routes">
+            <div class="section-heading">
+                <div><div class="eyebrow">IPV4 UNICAST</div><h2>BGP Routing Information</h2></div>
+                <span class="section-note">AS-PATH analysis</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr>
+                        <th>ROUTER</th><th>NETWORK PREFIX</th><th>NEXT HOP</th>
+                        <th>AS-PATH</th><th>ORIGIN</th><th>BEST</th>
+                    </tr></thead>
+                    <tbody id="bgpTable"><tr><td colspan="6" class="empty-state">Waiting for data...</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="section" id="routing">
+            <div class="section-heading">
+                <div><div class="eyebrow">FORWARDING INFORMATION BASE</div><h2>Routing Table</h2></div>
+                <span class="section-note">Selected routes</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr>
+                        <th>ROUTER</th><th>PROTOCOL</th><th>DESTINATION</th>
+                        <th>NEXT HOP</th><th>INTERFACE</th><th>FIB</th>
+                    </tr></thead>
+                    <tbody id="routingTable"><tr><td colspan="6" class="empty-state">Waiting for data...</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+
+        <section class="section" id="alerts">
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow">INTELLIGENT NETWORK ANALYSIS</div>
+                    <h2>Alert Center & Event Log</h2>
+                </div>
+                <span class="section-note" id="eventTotal">0 events in 24 hours</span>
+            </div>
+            <div class="alert-summary">
+                <div class="alert-count critical">
+                    <span>CRITICAL</span><strong id="criticalCount">0</strong>
+                </div>
+                <div class="alert-count warning">
+                    <span>WARNING</span><strong id="warningCount">0</strong>
+                </div>
+                <div class="alert-count info">
+                    <span>INFO</span><strong id="infoCount">0</strong>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr>
+                        <th>TIME</th><th>SEVERITY</th><th>EVENT</th>
+                        <th>ROUTER</th><th>DESCRIPTION</th>
+                    </tr></thead>
+                    <tbody id="eventTable">
+                        <tr><td colspan="5" class="empty-state">Initializing baseline...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer>
+            <span>SUBAGZAH BGP ANALYZER <span class="muted">· NETWORK INTELLIGENCE</span></span>
+            <span>LOCAL MONITORING SYSTEM · <span id="footerStatus">INITIALIZING</span></span>
+        </footer>
+    </main>
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
